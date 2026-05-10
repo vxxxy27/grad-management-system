@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究生管理系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif;}
+body{display:flex;height:100vh;background:#fff;}
+
+/* 登录页样式 */
+.login-container{
+  width:100%;height:100vh;
+  background:#f7fafc;
+  display:flex;align-items:center;justify-content:center;
+  position:fixed;top:0;left:0;z-index:999;
+}
+.login-box{
+  width:420px;background:#fff;
+  padding:40px;border-radius:12px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+}
+.login-box h2{
+  text-align:center;margin-bottom:30px;color:#2d3748;
+}
+.form-item{
+  margin-bottom:20px;
+}
+.form-item label{
+  display:block;margin-bottom:6px;font-size:14px;color:#555;
+}
+.form-item input{
+  width:100%;height:44px;
+  border:1px solid #ddd;border-radius:6px;
+  padding:0 15px;font-size:14px;
+}
+.role-select{
+  display:flex;gap:10px;margin-bottom:20px;
+}
+.role-btn{
+  flex:1;height:40px;
+  border:1px solid #ddd;border-radius:6px;
+  background:#f8f9fa;cursor:pointer;
+}
+.role-btn.active{
+  background:#3182ce;color:#fff;border-color:#3182ce;
+}
+.login-btn{
+  width:100%;height:46px;
+  background:#3182ce;color:#fff;
+  border:none;border-radius:6px;
+  font-size:15px;cursor:pointer;
+}
+
+/* 系统样式 */
+.sidebar{
+  width:260px;background:#2d3748;color:#fff;
+  position:fixed;height:100%;overflow-y:auto;display:none;
+}
+.sidebar h2{
+  text-align:center;padding:20px 0;font-size:18px;background:#1a202c;
+}
+.menu-item{padding:14px 25px;cursor:pointer;font-size:15px;}
+.menu-item:hover{background:#4a5568;}
+.submenu{background:#1a202c;display:none;}
+.submenu div{padding:12px 40px;cursor:pointer;font-size:14px;color:#e2e8f0;}
+.submenu div:hover{background:#2d3748;}
+.content{
+  flex:1;margin-left:260px;padding:40px;background:#f7fafc;
+  display:none;
+}
+.page{display:none;background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.05);}
+.page.active{display:block;}
+.page h3{margin-bottom:20px;color:#2d3748;}
+.btn{padding:8px 16px;background:#3182ce;color:#fff;border:none;border-radius:6px;margin:5px;cursor:pointer;}
+.info{margin-top:20px;padding:15px;background:#f8f9fa;border-radius:8px;line-height:1.8;display:none;}
+.table{width:100%;border-collapse:collapse;margin-top:15px;display:none;}
+.table th,.table td{border:1px solid #ddd;padding:10px;text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- 登录页面 -->
+<div class="login-container" id="loginPage">
+  <div class="login-box">
+    <h2>研究生管理系统</h2>
+    <div class="form-item">
+      <label>登录账号</label>
+      <input type="text" id="account" placeholder="请输入账号">
+    </div>
+    <div class="form-item">
+      <label>登录密码</label>
+      <input type="password" id="password" placeholder="请输入密码">
+    </div>
+    <div class="role-select">
+      <button class="role-btn active" id="roleStu">学生</button>
+      <button class="role-btn" id="roleTea">教师</button>
+    </div>
+    <button class="login-btn" onclick="userLogin()">登录系统</button>
+  </div>
+</div>
+
+<!-- 左侧菜单 -->
+<div class="sidebar" id="sidebar">
+  <h2>研究生管理系统</h2>
+  <div class="menu-item" onclick="toggle('sub1')">人员管理</div>
+  <div class="submenu" id="sub1">
+    <div onclick="show('page1')">学生基本信息</div>
+    <div onclick="show('page2')">学生经历管理</div>
+    <div onclick="show('page3')">导师信息</div>
+  </div>
+
+  <div class="menu-item" onclick="toggle('sub2')">教学管理</div>
+  <div class="submenu" id="sub2">
+    <div onclick="show('page4')">我的课表</div>
+    <div onclick="show('page5')">成绩查询</div>
+    <div onclick="show('page6')">免修申请</div>
+  </div>
+
+  <div class="menu-item" onclick="toggle('sub3')">培养管理</div>
+  <div class="submenu" id="sub3">
+    <div onclick="show('page7')">师生双选</div>
+    <div onclick="show('page8')">培养计划</div>
+    <div onclick="show('page9')">开题申请</div>
+    <div onclick="show('page10')">中期考核</div>
+  </div>
+
+  <div class="menu-item" onclick="toggle('sub4')">毕业学位</div>
+  <div class="submenu" id="sub4">
+    <div onclick="show('page11')">答辩管理</div>
+    <div onclick="show('page12')">论文管理</div>
+    <div onclick="show('page13')">学位申请</div>
+    <div onclick="show('page14')">离校审核</div>
+  </div>
+
+  <div class="menu-item" onclick="toggle('sub5')">特色模块</div>
+  <div class="submenu" id="sub5">
+    <div onclick="show('page15')">宿舍管理</div>
+    <div onclick="show('page16')">困难认定</div>
+    <div onclick="show('page17')">成果奖励</div>
+    <div onclick="show('page18')">国际交流</div>
+  </div>
+</div>
+
+<!-- 右侧内容 -->
+<div class="content" id="content">
+  <div class="page active" id="home">
+    <h3>系统首页</h3>
+    <p>欢迎登录研究生管理系统，请使用左侧菜单操作。</p>
+    <p id="loginTips" style="margin-top:10px;color:#3182ce;"></p>
+  </div>
+
+  <div class="page" id="page1"><h3>学生基本信息</h3><button class="btn" onclick="showInfo('info1')">查看信息</button><button class="btn">修改信息</button><button class="btn">保存</button><div class="info" id="info1">学号：202502104014<br>姓名：张三<br>性别：男<br>学院：信息科学与工程学院<br>专业：计算机技术<br>联系方式：13800138000<br>邮箱：zhangsan@edu.com</div></div>
+  <div class="page" id="page2"><h3>学生经历管理</h3><button class="btn" onclick="showInfo('info2')">查看经历</button><button class="btn">新增经历</button><div class="info" id="info2">2021.09-2025.06  XX大学 本科<br>2025.09-至今      XX大学 硕士研究生<br>2026.02-2026.04  企业实习</div></div>
+  <div class="page" id="page3"><h3>导师信息</h3><button class="btn" onclick="showInfo('info3')">查看导师</button><div class="info" id="info3">导师姓名：李教授<br>研究方向：人工智能、数据挖掘<br>职称：教授、博士生导师<br>办公室：信息楼A502<br>联系邮箱：li@edu.com</div></div>
+  <div class="page" id="page4"><h3>我的课表</h3><button class="btn" onclick="showTable('tab1')">加载课表</button><table class="table" id="tab1"><tr><th>星期</th><th>第一节</th><th>第二节</th></tr><tr><td>周一</td><td>高级算法</td><td>机器学习</td></tr><tr><td>周二</td><td>学术研讨</td><td>英语</td></tr></table></div>
+  <div class="page" id="page5"><h3>成绩查询</h3><button class="btn" onclick="showTable('tab2')">查询成绩</button><table class="table" id="tab2"><tr><th>课程</th><th>成绩</th><th>学分</th></tr><tr><td>高级算法</td><td>92</td><td>3</td></tr><tr><td>机器学习</td><td>95</td><td>3</td></tr></table></div>
+  <div class="page" id="page6"><h3>免修申请</h3><button class="btn" onclick="msg('已提交英语免修申请')">提交申请</button><button class="btn" onclick="showInfo('info6')">查看状态</button><div class="info" id="info6">免修状态：待审核</div></div>
+  <div class="page" id="page7"><h3>师生双选</h3><button class="btn" onclick="msg('已选择：李教授')">选择导师</button><button class="btn" onclick="showInfo('info7')">查看结果</button><div class="info" id="info7">双选结果：已匹配导师</div></div>
+  <div class="page" id="page8"><h3>培养计划</h3><button class="btn" onclick="showInfo('info8')">查看计划</button><button class="btn" onclick="msg('培养计划已提交')">提交审核</button><div class="info" id="info8">计划状态：导师审核中</div></div>
+  <div class="page" id="page9"><h3>开题申请</h3><button class="btn" onclick="msg('开题报告已上传')">提交申请</button><button class="btn" onclick="showInfo('info9')">查看审核</button><div class="info" id="info9">开题状态：通过</div></div>
+  <div class="page" id="page10"><h3>中期考核</h3><button class="btn" onclick="msg('中期报告已提交')">提交报告</button><button class="btn" onclick="showInfo('info10')">查看结果</button><div class="info" id="info10">考核结果：合格</div></div>
+  <div class="page" id="page11"><h3>答辩管理</h3><button class="btn" onclick="msg('答辩申请已提交')">申请答辩</button><button class="btn" onclick="showInfo('info11')">查看安排</button><div class="info" id="info11">答辩时间：2026-05-20 14:00</div></div>
+  <div class="page" id="page12"><h3>论文管理</h3><button class="btn" onclick="msg('论文已上传')">上传论文</button><button class="btn" onclick="msg('题目修改申请已提交')">修改题目</button></div>
+  <div class="page" id="page13"><h3>学位申请</h3><button class="btn" onclick="msg('学位申请已提交')">提交申请</button><button class="btn" onclick="showInfo('info13')">查看状态</button><div class="info" id="info13">学位状态：审核中</div></div>
+  <div class="page" id="page14"><h3>离校审核</h3><button class="btn" onclick="msg('离校申请已提交')">申请离校</button><button class="btn" onclick="showInfo('info14')">审核结果</button><div class="info" id="info14">离校状态：待审核</div></div>
+  <div class="page" id="page15"><h3>宿舍管理</h3><button class="btn" onclick="msg('宿舍申请已提交')">申请宿舍</button><button class="btn" onclick="showInfo('info15')">查看宿舍</button><div class="info" id="info15">宿舍号：研一公寓302室</div></div>
+  <div class="page" id="page16"><h3>困难认定</h3><button class="btn" onclick="msg('认定申请已提交')">提交申请</button></div>
+  <div class="page" id="page17"><h3>成果奖励</h3><button class="btn" onclick="msg('成果已申报')">成果申报</button><button class="btn" onclick="msg('奖励金申请已提交')">奖励金申请</button></div>
+  <div class="page" id="page18"><h3>国际交流</h3><button class="btn" onclick="msg('交流申请已提交')">交流申请</button></div>
+</div>
+
+<script>
+let currentRole = "student";
+
+// 角色切换
+document.getElementById('roleStu').onclick = function(){
+  currentRole = "student";
+  this.classList.add('active');
+  document.getElementById('roleTea').classList.remove('active');
+}
+document.getElementById('roleTea').onclick = function(){
+  currentRole = "teacher";
+  this.classList.add('active');
+  document.getElementById('roleStu').classList.remove('active');
+}
+
+// 登录功能
+function userLogin(){
+  let account = document.getElementById('account').value;
+  let pwd = document.getElementById('password').value;
+  let tips = document.getElementById('loginTips');
+
+  // 学生登录
+  if(currentRole == "student" && account == "202502104014" && pwd == "123456"){
+    loginSuccess("学生");
+  }
+  // 教师登录
+  else if(currentRole == "teacher" && account == "2025021000" && pwd == "2025021000"){
+    loginSuccess("教师");
+  }
+  else{
+    alert("账号或密码错误！");
+  }
+}
+
+function loginSuccess(role){
+  document.getElementById('loginPage').style.display = "none";
+  document.getElementById('sidebar').style.display = "block";
+  document.getElementById('content').style.display = "block";
+  document.getElementById('loginTips').innerText = "当前身份：" + role;
+}
+
+// 菜单交互
+function toggle(id){
+  let s=document.getElementById(id);
+  s.style.display=s.style.display=='block'?'none':'block';
+}
+function show(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showInfo(id){
+  document.getElementById(id).style.display='block';
+}
+function showTable(id){
+  document.getElementById(id).style.display='table';
+}
+function msg(text){alert(text);}
+</script>
+</body>
+</html>
